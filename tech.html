@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Efitra is built: stack and test results</title>
+  <meta name="description" content="The tech stack behind Efitra and every test we ran to choose it: redaction accuracy, model compression, document search, embeddings and local runtime.">
+  <meta name="theme-color" content="#131118">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preload" href="assets/fonts/ClashDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tech.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand" aria-label="Efitra home">
+      <img src="assets/logo-on-dark.png" alt="Efitra" class="logo">
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="index.html#how">Modes</a>
+      <a href="index.html#use-cases">Use cases</a>
+      <a href="index.html#vision">Why Efitra</a>
+      <a href="index.html#future">The vision</a>
+      <a href="tech.html" class="current" aria-current="page">Tech</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <a href="index.html#get" class="btn btn-sm">Download</a>
+    <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><svg class="ico"><use href="#i-menu"/></svg></button>
+  </div>
+  <nav class="subnav" aria-label="On this page">
+    <div class="wrap subnav-inner">
+      <a href="#stack">Stack</a>
+      <a href="#redaction">Redaction</a>
+      <a href="#compression">Compression</a>
+      <a href="#search">Search</a>
+      <a href="#runtime">Runtime</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#dropped">What we dropped</a>
+      <a href="#rerun">Limits & rerun</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero tech-hero">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="wrap narrow center reveal">
+      <div class="badge">
+        <span class="badge-tag">For the technically curious</span>
+        <span>Stack, evals, trade-offs</span>
+      </div>
+      <h1 class="display">How Efitra is built,<br><span class="grad">and how we test it.</span></h1>
+      <p class="lead center">A privacy app should be checkable, not trusted. Here is the whole stack, the tests behind it, and what failed.</p>
+      <div class="principles">
+        <span><svg class="ico"><use href="#i-check"/></svg>Every choice has a measured reason</span>
+        <span><svg class="ico"><use href="#i-check"/></svg>Held-out questions, not only tuned ones</span>
+        <span><svg class="ico"><use href="#i-check"/></svg>All test data invented, nothing real</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STACK ============ -->
+  <section class="section" id="stack">
+    <div class="wrap">
+      <p class="eyebrow center reveal">The stack</p>
+      <h2 class="display center reveal">Built to run on your machine.<br><span class="grad">Built for privacy. Built to last.</span></h2>
+      <p class="sub center reveal">Everything runs on your computer. Efitra only goes online to download models, check for updates when you ask, and reach your cloud model.</p>
+
+      <div class="layers reveal">
+        <div class="layer">
+          <span class="layer-name"><svg class="ico"><use href="#i-laptop"/></svg>App shell</span>
+          <div class="layer-parts"><b>Tauri 2</b><b>Rust core</b><b>React 19 + TypeScript</b></div>
+          <p>Native window, small download, no bundled Chromium. All logic that touches your data lives in Rust.</p>
+        </div>
+        <div class="layer">
+          <span class="layer-name"><svg class="ico"><use href="#i-cpu"/></svg>Local models</span>
+          <div class="layer-parts"><b>llama.cpp</b><b>Vulkan · Metal · CPU</b><b>GGUF, SHA-256 pinned</b></div>
+          <p>One engine for chat, one for search. Both use the graphics card when there's room. Every model file is pinned and checked before use.</p>
+        </div>
+        <div class="layer">
+          <span class="layer-name"><svg class="ico"><use href="#i-shield"/></svg>Redaction</span>
+          <div class="layer-parts"><b>PII-Tracer (8-bit ONNX)</b><b>ONNX Runtime</b><b>Rule set</b></div>
+          <p>A small model finds names and addresses. Rules catch IBANs, card numbers, phones and amounts, with checksums where they exist. No model, no sending.</p>
+        </div>
+        <div class="layer">
+          <span class="layer-name"><svg class="ico"><use href="#i-search"/></svg>Search</span>
+          <div class="layer-parts"><b>qwen3-embedding 0.6B</b><b>Vectors in SQLite</b><b>SQLite FTS5</b></div>
+          <p>Hybrid search: meaning sets the order, exact terms like clause numbers and policy codes get a guaranteed seat.</p>
+        </div>
+        <div class="layer">
+          <span class="layer-name"><svg class="ico"><use href="#i-file"/></svg>Documents</span>
+          <div class="layer-parts"><b>PDFium</b><b>PaddleOCR models</b><b>calamine · Word reader</b></div>
+          <p>Files and scans are read locally first, so redaction sees everything. All in Rust, no Python.</p>
+        </div>
+        <div class="layer">
+          <span class="layer-name"><svg class="ico"><use href="#i-db"/></svg>Storage & secrets</span>
+          <div class="layer-parts"><b>One SQLite file</b><b>OS keyring</b><b>No telemetry</b></div>
+          <p>Everything in one file you own. API keys in your system's keychain, never in plain files.</p>
+        </div>
+      </div>
+
+      <!-- Private mode pipeline -->
+      <h3 class="h3 center reveal">What happens to one question in Private mode</h3>
+      <ol class="pipeline reveal">
+        <li><span class="step-n">1</span><strong>Search</strong><p>Finds the pages that answer it, on your computer</p></li>
+        <li><span class="step-n">2</span><strong>Detect</strong><p>PII-Tracer + rules mark personal details</p></li>
+        <li><span class="step-n">3</span><strong>Review</strong><p>You see every item and can add or release any</p></li>
+        <li class="step-cloud"><span class="step-n">4</span><strong>Send</strong><p>Only <code>[PERSON_1]</code>-style placeholders leave</p></li>
+        <li><span class="step-n">5</span><strong>Restore</strong><p>Real values are put back into the answer locally</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ REDACTION ============ -->
+  <section class="section section-deep" id="redaction">
+    <div class="wrap">
+      <p class="eyebrow center reveal">Redaction</p>
+      <h2 class="display center reveal">Built to catch what matters.<br><span class="grad">And leave the rest alone.</span></h2>
+      <p class="sub center reveal">Redaction fails in two ways: missing a personal detail, or hiding a word the model needs. We test both.</p>
+
+      <div class="note-grid note-grid-3">
+        <div class="note reveal">
+          <h4>Written to break it</h4>
+          <p>Addresses without postcodes, spelled-out emails, "account ending in 8823", a name used twice. Every test passes, in English, French and Spanish.</p>
+        </div>
+        <div class="note reveal">
+          <h4>Two engines, one answer</h4>
+          <p>We ran the old Python engine and the new Rust one side by side. <strong>PII-Tracer: 103 of 103 identical. Rules: 129 of 129.</strong></p>
+        </div>
+        <div class="note reveal">
+          <h4>Words that must stay readable</h4>
+          <p>Medicine names, durations and nationalities describe your question, not you. We check they stay visible.</p>
+        </div>
+      </div>
+
+
+      <p class="fine center reveal">No detector is perfect. That's why you review the list before sending, and why Closed mode exists.</p>
+    </div>
+  </section>
+
+  <!-- ============ COMPRESSION ============ -->
+  <section class="section" id="compression">
+    <div class="wrap">
+      <p class="eyebrow center reveal">Compression · 3.5× smaller</p>
+      <h2 class="display center reveal">From 2.4 GB to 680 MB.<br><span class="grad">No personal detail lost.</span></h2>
+      <p class="sub center reveal">PII-Tracer is 2.4 GB at full precision. We tried five ways to shrink it and kept only what missed nothing.</p>
+
+      <div class="table qtable reveal" role="table" aria-label="Quantization results">
+        <div class="tr th" role="row"><span>Version</span><span>File size</span><span>Same output as full precision</span><span>Personal details missed</span><span>Verdict</span></div>
+        <div class="tr" role="row"><span>Full precision (fp32)</span><span>2.4 GB</span><span>103 / 103</span><span>0</span><span class="no">Too big</span></div>
+        <div class="tr" role="row"><span>Half-precision weights</span><span>1.19 GB</span><span>103 / 103</span><span>0</span><span class="no">More RAM, not less</span></div>
+        <div class="tr" role="row"><span>8-bit dynamic</span><span>1.0 GB</span><span>57 / 103</span><span class="bad">Misses amounts, dates, phones</span><span class="bad">Rejected</span></div>
+        <div class="tr" role="row"><span>4-bit blocks</span><span>360 MB</span><span>8 / 103</span><span class="bad">None, but 192 false alarms</span><span class="bad">Rejected</span></div>
+        <div class="tr" role="row"><span>8-bit blocks</span><span>1.1 GB</span><span>100 / 103</span><span>0</span><span class="no">Vocab table still large</span></div>
+        <div class="tr tr-pick" role="row"><span class="col-e">8-bit blocks + 8-bit vocab</span><span class="col-e">680 MB</span><span class="col-e">99 / 103</span><span class="col-e">0</span><span class="col-e yes">Shipped</span></div>
+      </div>
+      <p class="fine center reveal">The 4 differences: 3 extra hides and one nationality ("française") left readable, as intended. Peak memory 1.1 GB.</p>
+    </div>
+  </section>
+
+  <!-- ============ SEARCH ============ -->
+  <section class="section section-deep" id="search">
+    <div class="wrap">
+      <p class="eyebrow center reveal">Document search · Every answer in the top 5</p>
+      <h2 class="display center reveal">The model can't answer from<br>a page it never sees.</h2>
+      <p class="sub center reveal">10 look-alike documents in English, French and Spanish. 58 questions to tune on, then 24 new ones written afterwards and run once.</p>
+
+      <div class="split-2">
+        <div class="chart-card reveal">
+          <h4>Right page in first place (hit@1)</h4>
+          <div class="legend"><span><i class="sw sw-base"></i>Before</span><span><i class="sw sw-tuned"></i>Tuned fusion</span><span><i class="sw sw-pick"></i>Shipped</span></div>
+          <div class="hbars" role="img" aria-label="hit at 1: tuned questions before 74%, tuned fusion 88%, shipped 74%. Held-out questions before 83%, tuned fusion 67%, shipped 88%.">
+            <p class="grp">Tuning set (58 questions)</p>
+            <div class="hb" data-tip="Vector only: 74%"><span>Before</span><b class="base" style="--w:74%"></b><em>74%</em></div>
+            <div class="hb" data-tip="Tuned rank fusion: 88%"><span>Tuned fusion</span><b class="tuned" style="--w:88%"></b><em>88%</em></div>
+            <div class="hb" data-tip="Meaning first + keyword seats: 74%"><span>Shipped</span><b class="pick" style="--w:74%"></b><em>74%</em></div>
+            <p class="grp">Held-out set (24 new questions)</p>
+            <div class="hb" data-tip="Vector only: 83%"><span>Before</span><b class="base" style="--w:83%"></b><em>83%</em></div>
+            <div class="hb" data-tip="Tuned rank fusion: 67%"><span>Tuned fusion</span><b class="tuned" style="--w:67%"></b><em>67%</em></div>
+            <div class="hb" data-tip="Meaning first + keyword seats: 88%"><span>Shipped</span><b class="pick" style="--w:88%"></b><em>88%</em></div>
+          </div>
+          <p class="chart-note">The fusion that won on the tuning set fell below the baseline on fresh questions. Classic overfitting, so we didn't ship it.</p>
+        </div>
+
+        <div class="chart-card reveal">
+          <h4>Shipped search, held-out questions</h4>
+          <div class="kpis">
+            <div><span class="kpi">88%</span><p>right page first</p></div>
+            <div><span class="kpi">96%</span><p>in the top 3</p></div>
+            <div><span class="kpi">100%</span><p>in the top 5</p></div>
+            <div><span class="kpi">~100 ms</span><p>per search, median</p></div>
+          </div>
+          <h4 class="mt">What changed</h4>
+          <p class="chart-note">Search by meaning missed exact terms like "clause 4.3". Now up to two passages containing such a term get the last seats. In both tests, every answer reached the model.</p>
+          <p class="chart-note">When we swapped Ollama for llama.cpp we reran this eval: identical per question.</p>
+        </div>
+      </div>
+
+      <!-- Embeddings -->
+      <div class="chart-card wide reveal">
+        <h4>Embedding model: right passage first, French and Spanish</h4>
+        <div class="legend"><span><i class="sw sw-base"></i>nomic-embed-text</span><span><i class="sw sw-pick"></i>qwen3-embedding 0.6B (shipped)</span></div>
+        <div class="hbars" role="img" aria-label="French and Spanish hit at 1: nomic-embed-text 39 to 68 percent, qwen3-embedding 93 to 100 percent.">
+          <div class="hb" data-tip="nomic-embed-text: 39 to 68% depending on setup"><span>nomic-embed-text</span><b class="base range" style="--from:39%;--w:68%"></b><em>39–68%</em></div>
+          <div class="hb" data-tip="qwen3-embedding: 93 to 100% depending on setup"><span>qwen3-embedding</span><b class="pick range" style="--from:93%;--w:100%"></b><em>93–100%</em></div>
+        </div>
+        <p class="chart-note">Equal in English, far better in French and Spanish, and people write in many languages. Apache-2.0, 610 MB.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNTIME ============ -->
+  <section class="section" id="runtime">
+    <div class="wrap">
+      <p class="eyebrow center reveal">Local runtime · NVIDIA, AMD, Intel and Apple</p>
+      <h2 class="display center reveal">Why llama.cpp, and why Vulkan.</h2>
+      <p class="sub center reveal">Same model, same computer: an ordinary 8 GB graphics card from 2016.</p>
+
+      <div class="table rtable reveal" role="table" aria-label="Runtime comparison">
+        <div class="tr th" role="row"><span>Runtime</span><span>Reading (tokens/s)</span><span>Writing (tokens/s)</span><span>Usable context</span><span>Download</span></div>
+        <div class="tr" role="row"><span>Ollama 0.17</span><span>~800</span><span>34</span><span>14k tokens</span><span>Separate install</span></div>
+        <div class="tr" role="row"><span>llama.cpp, CUDA</span><span>932</span><span>40</span><span>65k+ tokens</span><span>650 MB, NVIDIA only</span></div>
+        <div class="tr tr-pick" role="row"><span class="col-e">llama.cpp, Vulkan</span><span class="col-e">378</span><span class="col-e">47</span><span class="col-e">131k fits in 5.7 GB</span><span class="col-e yes">32 MB, NVIDIA · AMD · Intel</span></div>
+      </div>
+      <div class="note-grid">
+        <div class="note reveal">
+          <h4>The trade we made</h4>
+          <p>Vulkan reads prompts slower than CUDA but writes answers faster, the part you watch. Runs on NVIDIA, AMD and Intel, with a 20× smaller download.</p>
+        </div>
+        <div class="note reveal">
+          <h4>Context, measured per machine</h4>
+          <p>On first start, Efitra measures what fits in your memory, keeps a margin, and caps at 32k tokens. The 2016 card gets the full 32k.</p>
+        </div>
+      </div>
+      <p class="fine center reveal">Ollama's version was old at the time, so part of the gap may be closed. One bundled engine still wins.</p>
+    </div>
+  </section>
+
+  <!-- ============ REVIEWS ============ -->
+  <section class="section section-deep" id="reviews">
+    <div class="wrap">
+      <p class="eyebrow center reveal">Reviews</p>
+      <h2 class="display center reveal">Built by one AI.<br><span class="grad">Checked by another.</span></h2>
+      <p class="sub center reveal">Efitra was written with Claude, by Anthropic. Then Mistral Large 4, from Mistral AI, reviewed it: once for security, once for code quality, both at high effort. A different model from a different company, on purpose.</p>
+
+      <div class="note-grid note-grid-3">
+        <div class="note reveal">
+          <h4>Security review · Mistral</h4>
+          <p>Looked for ways your data could leak or be tampered with. Fixed before launch: the detection model is re-checked every time it loads, the local engine's key is no longer visible to other programs, and imports have size limits.</p>
+        </div>
+        <div class="note reveal">
+          <h4>Code review · Mistral</h4>
+          <p>A full read of the Rust backend and the interface. Fixed before launch: search reads only the documents you selected, network requests give up when a server goes silent instead of hanging, and scanned PDFs are opened once, not once per page.</p>
+        </div>
+        <div class="note reveal">
+          <h4>Code review · Claude</h4>
+          <p>Claude also reviewed the whole app. It caught a privacy issue Mistral's code review missed: in long, number-heavy documents, the detector only read part of each section. Fixed: it now reads all of it.</p>
+        </div>
+      </div>
+      <p class="sub center reveal reviews-close">Each model found problems the other missed. <span class="grad">That's the point of asking two.</span></p>
+    </div>
+  </section>
+
+  <!-- ============ DROPPED ============ -->
+  <section class="section" id="dropped">
+    <div class="wrap">
+      <p class="eyebrow center reveal">What we tried and dropped</p>
+      <h2 class="display center reveal">The failures are data too.</h2>
+      <div class="drop-grid">
+        <div class="drop reveal"><h4><svg class="ico"><use href="#i-x"/></svg>GLiNER2 for detection</h4><p>Matched PII-Tracer and was faster, but tagged medicine names as people. A false alarm there breaks medical questions.</p></div>
+        <div class="drop reveal"><h4><svg class="ico"><use href="#i-x"/></svg>spaCy name recognition</h4><p>Its unique finds were mostly false alarms ("PDF", "Tenant", "Landlord"), and PII-Tracer already finds names. Replaced by a rule for company names.</p></div>
+        <div class="drop reveal"><h4><svg class="ico"><use href="#i-x"/></svg>Tuned rank fusion</h4><p>88% first place on the tuning set, 67% on new questions. A lesson in overfitting.</p></div>
+        <div class="drop reveal"><h4><svg class="ico"><use href="#i-x"/></svg>Reranker</h4><p>Could sharpen first place, but adds a third model and an extra step to every search. Every answer already reaches the model, so we left it out.</p></div>
+        <div class="drop reveal"><h4><svg class="ico"><use href="#i-x"/></svg>Vision models for OCR</h4><p>They can invent figures that aren't on the page, and cloud OCR means uploading before redaction. Classical OCR reads what is there, locally.</p></div>
+        <div class="drop reveal"><h4><svg class="ico"><use href="#i-x"/></svg>Page-image search</h4><p>Searching page images (ColPali-style) can't be redacted: you can't hide a name inside a picture sent to the cloud.</p></div>
+        <div class="drop reveal"><h4><svg class="ico"><use href="#i-x"/></svg>4-bit and dynamic 8-bit</h4><p>Dynamic 8-bit missed details. 4-bit hid ordinary words everywhere. Size never beats a leak.</p></div>
+        <div class="drop reveal"><h4><svg class="ico"><use href="#i-x"/></svg>PyMuPDF</h4><p>Great PDF library, AGPL licence. Replaced with PDFium so Efitra can stay Apache-2.0.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LIMITS + RERUN ============ -->
+  <section class="section section-deep" id="rerun">
+    <div class="wrap">
+      <div class="vs">
+        <div class="limits reveal">
+          <p class="eyebrow">Honest limits</p>
+          <h3 class="h3">What these tests don't prove</h3>
+          <ul class="ticks">
+            <li><svg class="ico warn-ico"><use href="#i-arrow"/></svg>The search corpus is 25 pages. Top 5 out of 25 is easy; a bigger set is next.</li>
+            <li><svg class="ico warn-ico"><use href="#i-arrow"/></svg>One person wrote the documents and questions. Real people phrase things differently.</li>
+            <li><svg class="ico warn-ico"><use href="#i-arrow"/></svg>Speed numbers come from one machine. Yours will differ.</li>
+            <li><svg class="ico warn-ico"><use href="#i-arrow"/></svg>Small local models (around 2B) handle questions across several files less well than bigger ones. One file at a time works best on them.</li>
+            <li><svg class="ico warn-ico"><use href="#i-arrow"/></svg>The held-out search set has been used once, so future changes need new questions.</li>
+          </ul>
+        </div>
+        <div class="term reveal">
+          <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span>rerun it yourself</div>
+          <div class="term-body">
+            <p class="dim"># redaction tests, part of the source</p>
+            <p><span class="pr">$</span>cd src-tauri</p>
+            <p><span class="pr">$</span>cargo test --release --lib redaction -- --include-ignored</p>
+            <p class="dim"># needs the PII-Tracer model</p>
+          </div>
+        </div>
+      </div>
+      <div class="center reveal back">
+        <a href="index.html" class="btn btn-lg">Back to Efitra <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <p class="micro">Source code on GitHub at launch, Apache-2.0.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="assets/logo-on-dark.png" alt="Efitra" class="logo">
+        <p>AI for your private life.<br>Made in Sweden by Malaloon Studio.</p>
+      </div>
+      <div><h4>Product</h4><a href="index.html#how">Modes</a><a href="index.html#use-cases">Use cases</a><a href="index.html#vision">Why Efitra</a><a href="index.html#future">The vision</a><a href="index.html#get">Download</a><a href="index.html#faq">FAQ</a></div>
+      <div><h4>Open source</h4><a href="tech.html">How it's built</a><a href="https://github.com/malaloon/efitra">GitHub</a></div>
+      <div><h4>Company</h4><a href="https://github.com/malaloon">Malaloon Studio</a></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 Malaloon Studio</span><span>No cookies. No trackers. Not even here.</span></div>
+  </div>
+</footer>
+
+<script src="tech.js"></script>
+</body>
+</html>

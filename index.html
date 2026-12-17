@@ -1,20 +1,365 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Efitra</title>
-<style>
-  html,body{height:100%;margin:0}
-  body{display:grid;place-items:center;background:#131118;color:#e9e6f0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
-  h1{font-size:2.4rem;margin:0 0 .4rem}
-  p{color:#a9a3b8;margin:0}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Efitra: private AI for your data</title>
+  <meta name="description" content="Efitra is a free, open-source desktop app to use AI with your private documents. Run models locally, or send to the cloud only after your personal data has been removed on your own computer.">
+  <meta name="theme-color" content="#131118">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preload" href="assets/fonts/ClashDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div>
-    <h1>Efitra</h1>
-    <p>Your data stays yours. Coming soon.</p>
+
+<!-- Shared icon set (stroke icons) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 11v4M8.5 8.5A5 5 0 0 1 17 12v2a10 10 0 0 1-1 4.5M7 12v1a9 9 0 0 0 1.5 5M12 7a5 5 0 0 0-5 5M4 10a8 8 0 0 1 15-3.5M20 12v1"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.8-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.3.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-4.3zM13.9 5.1c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a href="#" class="brand" aria-label="Efitra home">
+      <img src="assets/logo-on-dark.png" alt="Efitra" class="logo">
+    </a>
+    <nav class="nav-links" id="nav-links">
+      <a href="#how">Modes</a>
+      <a href="#use-cases">Use cases</a>
+      <a href="#vision">Why Efitra</a>
+      <a href="#future">The vision</a>
+      <a href="tech.html">Tech</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#get" class="btn btn-sm">Download</a>
+    <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><svg class="ico"><use href="#i-menu"/></svg></button>
   </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="wrap hero-top reveal">
+      <h1 class="display">AI for your private life. <span class="grad">Yours forever.</span></h1>
+      <p class="lead">Efitra runs on your computer and hides your personal details before the cloud sees them.</p>
+      <div class="dl-row">
+        <a href="#get" class="dl soon" aria-disabled="true"><svg class="ico ico-fill"><use href="#i-windows"/></svg><span><small>Coming soon</small>Download for Windows</span></a>
+        <a href="#get" class="dl soon" aria-disabled="true"><svg class="ico ico-fill"><use href="#i-apple"/></svg><span><small>Coming soon</small>Download for Mac</span></a>
+      </div>
+      <p class="micro">Free and open source · No account · Windows 10/11 and Apple Silicon Macs</p>
+    </div>
+
+    <!-- Full app mockup: top bar, sidebar, chat, composer -->
+    <div class="wrap hero-app">
+      <div class="app reveal" aria-label="Efitra app preview">
+        <div class="app-top">
+          <div class="app-top-start">
+            <span class="tb-btn"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></span>
+          </div>
+          <img src="assets/logo-on-dark.png" alt="" class="app-logo">
+          <div class="app-top-center"><div class="view-switch"><span class="on">Chat</span><span>Journal</span></div></div>
+          <div class="win-btns"><i class="w-min"></i><i class="w-max"></i><i class="w-close"></i></div>
+        </div>
+        <div class="app-main">
+          <aside class="app-side">
+            <div class="side-nav">
+              <div class="side-item"><span class="side-plus">+</span>New chat</div>
+              <div class="side-item"><svg class="ico"><use href="#i-file"/></svg>Documents</div>
+            </div>
+            <div class="side-label">Recents</div>
+            <div class="side-search-row"><div class="side-search">Search chats...</div></div>
+            <div class="side-list">
+              <div class="side-thread active"><span class="chev open">›</span><span class="t">Can they cut my salary?</span></div>
+              <div class="side-file"><svg class="ico"><use href="#i-file"/></svg>work_contract.pdf</div>
+              <div class="side-thread"><span class="chev">›</span><span class="t">Tax deductions I missed</span></div>
+              <div class="side-thread"><span class="chev">›</span><span class="t">Blood test in plain words</span></div>
+              <div class="side-thread"><span class="chev"></span><span class="t">Monthly subscriptions</span></div>
+              <div class="side-thread"><span class="chev"></span><span class="t">Notice period at work</span></div>
+              <div class="side-thread"><span class="chev">›</span><span class="t">Insurance claim letter</span></div>
+            </div>
+            <div class="side-bottom"><div class="side-item"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</div></div>
+          </aside>
+          <div class="app-chat">
+            <div class="app-body">
+              <div class="msg msg-user" id="m-user">Hi, I'm <mark data-t="[PERSON_1]">Lucia Camisa</mark>, employee no. <mark data-t="[ID_1]">EMP-48213</mark>. My manager <mark data-t="[PERSON_2]">Jason Duvoul</mark> says my salary drops from <mark data-t="[AMOUNT_1]">€4,200</mark> next month. Can they do that?</div>
+              <div class="review" id="m-review">
+                <div class="review-head"><svg class="ico"><use href="#i-shield"/></svg>4 items hidden on your computer</div>
+                <ul>
+                  <li><span class="cb"></span>Lucia Camisa <em>PERSON</em></li>
+                  <li><span class="cb"></span>EMP-48213 <em>ID</em></li>
+                  <li><span class="cb"></span>Jason Duvoul <em>PERSON</em></li>
+                  <li><span class="cb"></span>€4,200 <em>AMOUNT</em></li>
+                </ul>
+                <div class="review-btn">Send to cloud</div>
+              </div>
+              <div class="msg msg-ai" id="m-ai">Not on their own, Lucia. Page 6, §8.2 of your contract says your €4,200 salary can only change with your written agreement.</div>
+            </div>
+            <div class="composer">
+              <div class="app-status" id="m-status">Detecting personal details…</div>
+              <div class="composer-box">
+                <span class="composer-ph">Ask anything (personal details are redacted first)…</span>
+                <div class="composer-row">
+                  <span class="composer-attach">+</span>
+                  <span class="mode-pill"><span class="dot"></span>Private</span>
+                  <span class="composer-send">↑</span>
+                </div>
+              </div>
+              <div class="docs-bar"><span class="docs-label"><svg class="ico"><use href="#i-file"/></svg>File:</span><span class="docs-chip">work_contract.pdf</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODEL STRIP ============ -->
+  <section class="strip" aria-label="Models Efitra works with">
+    <div class="wrap strip-grid">
+      <div class="strip-group">
+        <span class="strip-label"><svg class="ico"><use href="#i-laptop"/></svg>Runs on your computer</span>
+        <span class="strip-names"><b>Qwen 3.5</b><b>Ministral 3</b><b>Any GGUF from Hugging Face</b></span>
+        <span class="strip-note">Powered by llama.cpp · works offline</span>
+      </div>
+      <div class="strip-group">
+        <span class="strip-label"><svg class="ico"><use href="#i-key"/></svg>Bring your own key</span>
+        <span class="strip-names"><b>Claude</b><b>ChatGPT</b><b>Mistral</b><b>Ollama Cloud</b></span>
+        <span class="strip-note">Pay the provider directly · Efitra takes no cut</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS + MODES ============ -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <p class="eyebrow center reveal">Three modes, one switch</p>
+      <h2 class="display center reveal">You choose how far each question travels.</h2>
+
+      <div class="tabs reveal" role="tablist">
+        <button class="tab" data-mode="closed" role="tab"><span class="dot dot-g"></span>Closed</button>
+        <button class="tab active" data-mode="private" role="tab"><span class="dot dot-p"></span>Private</button>
+        <button class="tab" data-mode="open" role="tab"><span class="dot dot-y"></span>Open</button>
+      </div>
+
+      <div class="flow reveal" data-mode="private" id="flow">
+        <div class="node">
+          <svg class="ico ico-lg"><use href="#i-laptop"/></svg>
+          <strong>Your computer</strong>
+          <span class="node-sub" data-closed="Local model answers" data-private="Hides details, restores answer" data-open="Sends your message">Hides details, restores answer</span>
+        </div>
+        <div class="pipe">
+          <div class="packet"></div>
+          <span class="pipe-label" data-closed="Nothing leaves" data-private="[PERSON_1] lives at [ADDRESS_1]" data-open="Lucia Camisa lives at 14 Park Road">[PERSON_1] lives at [ADDRESS_1]</span>
+        </div>
+        <div class="node node-cloud">
+          <svg class="ico ico-lg"><use href="#i-cloud"/></svg>
+          <strong>Cloud model</strong>
+          <span class="node-sub" data-closed="Not used" data-private="Sees placeholders only" data-open="Sees everything you send">Sees placeholders only</span>
+        </div>
+      </div>
+      <p class="flow-desc reveal" id="flow-desc">Personal data is removed on your computer. You review the list, only the cleaned text goes to the cloud, and the real values are put back in the answer locally.</p>
+    </div>
+  </section>
+
+  <!-- ============ USE CASES (what you can ask + the feature behind it) ============ -->
+  <section class="section section-deep" id="use-cases">
+    <div class="wrap">
+      <p class="eyebrow center reveal">What you can ask</p>
+      <h2 class="display center reveal">The documents you'd never paste into a chatbot.</h2>
+      <ul class="ask-list reveal">
+        <li>
+          <span class="ask-area"><span class="feat-ico"><svg class="ico"><use href="#i-table"/></svg></span>Money</span>
+          <span class="ask-q">“What am I paying for every month?”</span>
+          <span class="ask-f">Totals from your spreadsheets and statements. Efitra does the maths itself, the AI never guesses it.</span>
+        </li>
+        <li>
+          <span class="ask-area"><span class="feat-ico"><svg class="ico"><use href="#i-file"/></svg></span>Work</span>
+          <span class="ask-q">“What's the notice period in my contract?”</span>
+          <span class="ask-f">Answers can point to the page in your PDFs.</span>
+        </li>
+        <li>
+          <span class="ask-area"><span class="feat-ico"><svg class="ico"><use href="#i-scan"/></svg></span>Paperwork</span>
+          <span class="ask-q">“Did the insurer accept my claim?”</span>
+          <span class="ask-f">Reads scans and phone photos of letters.</span>
+        </li>
+        <li>
+          <span class="ask-area"><span class="feat-ico"><svg class="ico"><use href="#i-globe"/></svg></span>Health</span>
+          <span class="ask-q">“Explain my blood test in plain words.”</span>
+          <span class="ask-f">Answers in the language you ask in. App in English, French and Spanish.</span>
+        </li>
+        <li>
+          <span class="ask-area"><span class="feat-ico"><svg class="ico"><use href="#i-book"/></svg></span>Journal</span>
+          <span class="ask-q">“What stressed me out this month?”</span>
+          <span class="ask-f">Private journals you can ask about later.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ WHY EFITRA (privacy) ============ -->
+  <section class="section" id="vision">
+    <div class="glow glow-c"></div>
+    <div class="wrap narrow center">
+      <p class="eyebrow center reveal">Why Efitra</p>
+      <h2 class="display reveal">The best AI models.<br><span class="grad">Without giving them your name.</span></h2>
+    </div>
+    <div class="wrap">
+      <div class="play-grid play-2 reveal">
+        <div class="play"><span class="feat-ico"><svg class="ico"><use href="#i-laptop"/></svg></span><div><h3>Your files stay home.</h3><p>They never leave your computer. Only the cleaned-up text goes out, and only after you've had a look.</p></div></div>
+        <div class="play"><span class="feat-ico"><svg class="ico"><use href="#i-eye"/></svg></span><div><h3>The AI never learns it's you.</h3><p>In Private mode, Claude, ChatGPT or Mistral get [PERSON_1], not your name.</p></div></div>
+        <div class="play"><span class="feat-ico"><svg class="ico"><use href="#i-lock"/></svg></span><div><h3>Wi-Fi optional.</h3><p>Closed mode works without the internet. Plane, cabin, bunker: all fine.</p></div></div>
+        <div class="play"><span class="feat-ico"><svg class="ico"><use href="#i-shield"/></svg></span><div><h3>Nobody in the middle.</h3><p>No account, no Efitra server, no tracking. Not even a newsletter.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============ EVIDENCE ============ -->
+  <section class="section section-deep" id="evidence">
+    <div class="wrap">
+      <div class="oss">
+        <p class="eyebrow center reveal">Open source</p>
+        <h2 class="display center reveal">Open source. <span class="grad">Checked twice.</span></h2>
+        <div class="grid-2">
+          <article class="card reveal"><svg class="ico ico-lg"><use href="#i-git"/></svg><h3>Read every line</h3><p>The whole app is open source on GitHub: the interface, the Rust backend, the redaction rules. Nothing hidden, nothing to trust blindly.</p></article>
+          <article class="card reveal"><svg class="ico ico-lg"><use href="#i-shield"/></svg><h3>Reviewed by a second AI</h3><p>Efitra was built with Claude. Its code and security were then reviewed by Mistral, a different model from a different company, because two models catch different mistakes. Every finding was checked against the code, and the important ones were fixed before launch.</p></article>
+        </div>
+      </div>
+      <p class="center reveal" style="margin-top:48px"><a href="tech.html" class="btn">See how Efitra is built <svg class="ico"><use href="#i-arrow"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- ============ THE VISION (bonus) ============ -->
+  <section class="section" id="future">
+    <div class="wrap narrow center">
+      <p class="eyebrow center reveal">The vision</p>
+      <h2 class="display display-sm reveal">Write it down today.<br><span class="grad">Let future generations ask.</span></h2>
+      <p class="sub center reveal">Everything you save stays dated and searchable, ready for the memory features coming next.</p>
+    </div>
+    <div class="wrap">
+      <div class="play-grid play-3 reveal">
+        <div class="play"><span class="feat-ico"><svg class="ico"><use href="#i-book"/></svg></span><div><h3>Start today, it adds up.</h3><p>Every entry is dated and ready to ask. Future you says thanks.</p></div></div>
+        <div class="play"><span class="feat-ico"><svg class="ico"><use href="#i-refresh"/></svg></span><div><h3>Models change. You stay.</h3><p>New model out? Swap it in. Your stuff stays put.</p></div></div>
+        <div class="play"><span class="feat-ico"><svg class="ico"><use href="#i-key"/></svg></span><div><h3>A little bit of you, kept for good.</h3><p>Way better than a shoebox of old photos.</p></div></div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="todo reveal">
+        <div class="todo-card todo-today">
+          <span class="todo-pill"><i></i>Today</span>
+          <ul>
+            <li class="done"><span class="todo-box"><svg class="ico"><use href="#i-check"/></svg></span>Chat with your documents</li>
+            <li class="done"><span class="todo-box"><svg class="ico"><use href="#i-check"/></svg></span>Keep a private journal</li>
+          </ul>
+        </div>
+        <div class="todo-card todo-tomorrow">
+          <span class="todo-pill"><i></i>Tomorrow</span>
+          <ul>
+            <li><span class="todo-box"><svg class="ico spin"><use href="#i-refresh"/></svg></span>A memory that grows with you for decades</li>
+          </ul>
+          <div class="todo-bar"><span></span></div>
+          <small>Work in progress</small>
+        </div>
+      </div>
+      <p class="tl-tag center reveal"><span class="grad">Still private, still on your computer, still yours.</span></p>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section section-deep" id="faq">
+    <div class="wrap narrow">
+      <p class="eyebrow center reveal">Questions</p>
+      <h2 class="display center reveal">Frequently asked</h2>
+      <div class="faq reveal">
+        <details><summary>Is Efitra free?</summary><p>Yes, free and open source, with no paid tier. If you use a cloud model, you pay that provider directly with your own API key.</p></details>
+        <details><summary>Which computers does it run on?</summary><p>Windows 10 and 11 (64-bit), and Macs with Apple Silicon (M1 or newer). Intel Macs and Linux aren't supported yet.</p></details>
+        <details><summary>Do I need a powerful computer?</summary><p>No. Efitra measures your computer and only suggests local models that run well on it. Small models work on everyday laptops. A graphics card makes answers faster but is not required. Bigger models handle questions across several files better.</p></details>
+        <details><summary>Why does my Mac ask for my password?</summary><p>Efitra isn't notarized by Apple yet, so macOS asks you to confirm the first time you open it, and when Efitra uses a cloud key in your Keychain. Your password goes to macOS, never to Efitra. The steps are in the download section below.</p></details>
+        <details><summary>Does it need the internet?</summary><p>Only to download the models you choose, to check for updates when you ask, and for Private and Open modes, which use a cloud model. Closed mode works fully offline.</p></details>
+        <details><summary>Which AI models can I use?</summary><p>Local: Qwen 3.5 and Ministral 3, downloaded inside the app, or any other model from Hugging Face. Cloud, with your own API key: Claude, ChatGPT, Mistral and Ollama Cloud.</p></details>
+        <details><summary>Can the cloud provider still work out who I am?</summary><p>In Private mode the provider receives text with your personal details replaced by placeholders, and you check that list before sending. Detection is very good but not perfect, so the review step is there for you. If a question must never leave your computer, use Closed mode.</p></details>
+        <details><summary>Is my data safe on my computer?</summary><p>Turn on App lock and your chats, documents and journals are encrypted. Cloud API keys stay in your system's keychain, never in a file.</p></details>
+        <details><summary>Do you collect any data?</summary><p>No. There is no account, no telemetry and no Efitra server in the middle. Your documents and chats live in one file on your computer, encrypted if you turn on App lock.</p></details>
+        <details><summary>Which languages work?</summary><p>Efitra answers in the language you ask in. The app is in English, French and Spanish. Personal details are detected best in English, French and Spanish, the languages we test. Other languages aren't tested yet, so check the review list carefully before sending.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="section cta" id="get">
+    <div class="glow glow-c"></div>
+    <div class="wrap narrow center reveal">
+      <img src="assets/icon.png" alt="" width="80" height="80" class="cta-icon">
+      <h2 class="display">Private AI is<br><span class="grad">almost here.</span></h2>
+      <p class="sub center">Free, open source, for Windows and Mac. Launching at the end of 2026.</p>
+    </div>
+    <div class="wrap get-grid">
+      <article class="get-card reveal">
+        <svg class="ico ico-fill get-os"><use href="#i-windows"/></svg>
+        <h3>Windows</h3>
+        <p>Windows 10 and 11, 64-bit</p>
+        <span class="dl soon" aria-disabled="true"><span><small>Coming soon</small>Download installer (.exe)</span></span>
+      </article>
+      <article class="get-card reveal">
+        <svg class="ico ico-fill get-os"><use href="#i-apple"/></svg>
+        <h3>macOS</h3>
+        <p>Apple Silicon: M1 or newer</p>
+        <span class="dl soon" aria-disabled="true"><span><small>Coming soon</small>Download disk image (.dmg)</span></span>
+      </article>
+    </div>
+    <details class="mac-note wrap reveal">
+        <summary>First open on a Mac: what to expect</summary>
+        <ol>
+          <li>Drag Efitra to Applications and open it. macOS stops it the first time, because Efitra isn't notarized by Apple.</li>
+          <li>Go to System Settings &gt; Privacy &amp; Security, scroll down and click <b>Open Anyway</b>. macOS asks for your Mac password to confirm. After that, Efitra opens normally.</li>
+          <li>When you save a cloud API key, macOS may ask for your password again so Efitra can use the Keychain. Click <b>Always Allow</b> so you don't have to type your password again each time.</li>
+        </ol>
+        <p>Your password goes to macOS, never to Efitra.</p>
+      </details>
+    <p class="fine center reveal">The installer also fetches the small detection and search models. Chat models are downloaded from inside the app, sized for your computer.</p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="assets/logo-on-dark.png" alt="Efitra" class="logo">
+        <p>AI for your private life.<br>Made in Sweden by Malaloon Studio.</p>
+      </div>
+      <div><h4>Product</h4><a href="#how">Modes</a><a href="#use-cases">Use cases</a><a href="#vision">Why Efitra</a><a href="#future">The vision</a><a href="#get">Download</a><a href="#faq">FAQ</a></div>
+      <div><h4>Open source</h4><a href="tech.html">How it's built</a><a href="https://github.com/malaloon/efitra">GitHub</a></div>
+      <div><h4>Company</h4><a href="https://github.com/malaloon">Malaloon Studio</a></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 Malaloon Studio</span><span>No cookies. No trackers. Not even here.</span></div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
 </body>
 </html>
